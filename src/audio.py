@@ -45,11 +45,12 @@ class Song():
         self.sample_width = audio.sample_width
         self.dBFS = audio.dBFS
         self.peak_amp = audio.max
+        self.duration = len(audio)
         self._proc = None
         self._tmp_path = None
 
     def __str__(self):
-        return f"Channels:\t{self.channels}\nFrame Rate:\t{self.frame_rate}\nSample Width:\t{self.sample_width}\ndNFS:\t\t{self.dBFS}\nPeak Amp:\t{self.peak_amp}\nLength (ms):\t{len(self.song)}"
+        return f"Channels:\t{self.channels}\nFrame Rate:\t{self.frame_rate}\nSample Width:\t{self.sample_width}\ndNFS:\t\t{self.dBFS}\nPeak Amp:\t{self.peak_amp}\nLength (ms):\t{self.duration}"
 
     """
     A custom ffplay wrapper to play audio files
@@ -116,7 +117,14 @@ class Song():
         ax = fig.add_subplot(111)
         fig.subplots_adjust(bottom=.32)
 
-        cursor = ax.axvline(x=0, color="red", lw=2)
+        cursor = ax.axvline(x=0, color="red", lw=2, animated=True)
+
+        self._wav, self._fig, self._ax = wav, fig, ax
+        self._cursor = cursor
+        self._bg = None
+        self._dur = dur
+        self._scroll_slider = None
+        self._zoom_slider = None
 
         librosa.display.waveshow(samples, sr=sr, ax=ax, linewidth=0.5)
         ax.set_xlim(0, window_s)
@@ -147,9 +155,31 @@ class Song():
 
             self._scroll_slider.on_changed(update)
             self._zoom_slider.on_changed(update)
+
+        wav.mpl_connect("draw_event", self._on_draw)
         
         wav.draw()
         return wav  
+
+    def _on_draw(self, event):
+        self._bg = self._wav.copy_from_bbox(self._fig.bbox)
+        self._ax.draw_artist(self._cursor)
+
+    def set_playhead(self, t):
+        lo,hi = self._ax.get_xlim()
+        if self._scroll_slider is not None and not (lo <= t <= hi):
+            win = hi - lo
+            start = min(max(t, 0), self._dur - win)
+            self._scroll_slider.set_val(start)
+            self._wav.draw()
+
+        if self._bg is None:
+            return
+
+        self._cursor.set_xdata([t, t])
+        self._wav.restore_region(self._bg)
+        self._ax.draw_artist(self._cursor)
+        self._wav.blit(self._fig.bbox)
 
     def _to_librosa(self):
         samples = np.array(self.song.get_array_of_samples(), dtype=np.float32)

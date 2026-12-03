@@ -1,5 +1,6 @@
 import tkinter as tk
 import audio as aud
+import time
 from audio import Song
 
 class App(tk.Tk):
@@ -12,6 +13,9 @@ class App(tk.Tk):
         self.maxsize(850, 850)
         self.geometry("500x500+100+100")
         
+        self._tick_id = None
+        self._play_start = None
+        self.AUDIO_LATENCY = 0.0
 
         self.loaded_song = None
 
@@ -75,10 +79,30 @@ class App(tk.Tk):
         self.waveform_widget.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
     def on_play(self):
+        self._cancel_tick()
         self.loaded_song.ffplay_play()
+        self._play_start = time.perf_counter()  
+        self._tick()
+        
         
     def on_stop(self):
+        self._cancel_tick()
         self.loaded_song.stop()
+        self.loaded_song.set_playhead(0)
+
+    def _tick(self):
+        elap = time.perf_counter() - self._play_start - self.AUDIO_LATENCY
+        if elap >= self.loaded_song.duration:
+            self.on_stop()
+            return
+
+        self.loaded_song.set_playhead(max(elap, 0))
+        self._tick_id = self.after(30, self._tick)
+
+    def _cancel_tick(self):
+        if self._tick_id is not None:
+            self.after_cancel(self._tick_id)
+            self._tick_id = None
 
     def on_close(self):
         if self.loaded_song is not None:
@@ -86,12 +110,9 @@ class App(tk.Tk):
 
         self.destroy()
 
-
 def main():
     app = App()
     app.mainloop()
 
-
 if __name__ == "__main__":
     main()
-

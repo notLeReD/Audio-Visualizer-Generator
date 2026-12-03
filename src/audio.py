@@ -13,6 +13,7 @@ import tkinter as tk
 import numpy as np
 import librosa
 import matplotlib.pyplot as plt
+import matplotlib.animation as anim
 from matplotlib.widgets import Slider
 from matplotlib.ticker import ScalarFormatter
 from matplotlib.figure import Figure
@@ -48,7 +49,7 @@ class Song():
         self._tmp_path = None
 
     def __str__(self):
-        return f"{self.channels}, {self.frame_rate}, {self.sample_width}, {self.dBFS}, {self.peak_amp}, {len(self.song)}"
+        return f"Channels:\t{self.channels}\nFrame Rate:\t{self.frame_rate}\nSample Width:\t{self.sample_width}\ndNFS:\t\t{self.dBFS}\nPeak Amp:\t{self.peak_amp}\nLength (ms):\t{len(self.song)}"
 
     """
     A custom ffplay wrapper to play audio files
@@ -114,6 +115,8 @@ class Song():
         wav = FigureCanvasTkAgg(fig, master=master)
         ax = fig.add_subplot(111)
         fig.subplots_adjust(bottom=.32)
+
+        cursor = ax.axvline(x=0, color="red", lw=2)
 
         librosa.display.waveshow(samples, sr=sr, ax=ax, linewidth=0.5)
         ax.set_xlim(0, window_s)
@@ -184,7 +187,7 @@ def main():
 
     print(song)
 
-    song.draw_matplot()
+    #song.draw_matplot()
 
     #song.ffplay_play()
 

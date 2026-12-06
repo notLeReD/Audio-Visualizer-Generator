@@ -17,12 +17,13 @@ import matplotlib.animation as anim
 from matplotlib.widgets import Slider
 from matplotlib.ticker import ScalarFormatter
 from matplotlib.figure import Figure
+from matplotlib.patches import Rectangle
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from tkinter import filedialog
 from pathlib import Path
 from pydub import AudioSegment
 from pydub.playback import play
-from pydub.playback import _play_with_ffplay
+
 
 #change these later when implementing
 DIR_AUDIO = Path(__file__).resolve().parent.parent/"audio"
@@ -37,6 +38,8 @@ FILETYPES = [
 ]
 
 class Song():
+
+    MIN_CROP = .05
 
     def __init__(self, audio):
         self.song = audio
@@ -75,10 +78,10 @@ class Song():
         # Windows: close handle first or ffplay throws PermissionError
         fd, path = tempfile.mkstemp(suffix=".wav")
         os.close(fd)
-
         self._tmp_path = path
 
-        self.song.export(path, format="wav")
+        _, end = self.crop_range
+        self.song[int(start * 1000):int(end * 1000)].export(path, format="wav")
         self._proc = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "error", "-ss", f"{start:.3f}", path])
 
     """
@@ -131,6 +134,24 @@ class Song():
         ax.set_xlim(0, window_s)
         ax.set_ylim(-peak * 1.1, peak * 1.1)
 
+        self._crop_start = 0.0
+        self._crop_end = dur
+        self._drag = None
+
+        self._start_line = ax.axvline(0, color="#f54f4f")
+        self._end_line = ax.axvline(0, color="#f54f4f")
+
+        tf = ax.get_xaxis_transform()
+        self._shade_l = Rectangle((0, 0), 0, 1, transform=tf, color="#000000", alpha=.35, zorder=5)
+        self._shade_r = Rectangle((0, 0), 0, 1, transform=tf, color="#000000", alpha=.35, zorder=5)
+
+        ax.add_patch(self._shade_l)
+        ax.add_patch(self._shade_r)
+
+        wav.mpl_connect("button_press_event", self._on_press)
+        wav.mpl_connect("motion_notify_event", self._on_motion)
+        wav.mpl_connect("button_release_event", self._on_release)
+
         fmt = ScalarFormatter(useOffset=False)
         fmt.set_scientific(False)
         ax.xaxis.set_major_formatter(fmt)
@@ -165,6 +186,50 @@ class Song():
     def _on_draw(self, event):
         self._bg = self._wav.copy_from_bbox(self._fig.bbox)
         self._ax.draw_artist(self._cursor)
+
+    def _on_press(self, event):
+        if event.inaxes is not self._ax or event.button != 1:
+            return
+
+        to_px = lambda x: self._ax.transData.transform((x, 0))[0]
+        d_start = abs(to_px(self._crop_start) - event.x)
+        d_end = abs(to_px(self._crop_end) - event.x)
+        if min(d_start, d_end) <= 10:
+            self._drag = "start" if d_start <= d_end else "end"
+
+    def _on_motion(self, event):
+        if self._drag is None or event.x is None:
+            return
+
+        x = self._ax.transData.inverted().transform((event.x, event.y))[0]
+        
+        if self._drag == "start":
+            self._crop_start = min( max(x, 0.0), self._crop_end - self.MIN_CROP)
+        else:
+            self._crop_end = max( min(x, self._dur), self._crop_start + self.MIN_CROP)
+
+        self._update_crop()
+
+    def _on_release(self, event):
+        self._drag = None
+
+    def _update_crop(self):
+        s, e = self._crop_start, self._crop_end
+
+        self._start_line.set_xdata([s, s])
+        self._end_line.set_xdata([e, e])
+        self._shade_l.set_width(s)
+        self._shade_r.set_x(e)
+        self._shade_r.set_width(self._dur - e)
+        self._wav.draw_idle()
+
+    @property
+    def crop_range(self):
+        return self._crop_start, self._crop_end
+
+    def cropped_seg(self):
+        s, e = self.crop_range
+        return self.song[int(s * 1000):int(e * 1000)]
 
     def set_playhead(self, t):
         lo,hi = self._ax.get_xlim()

@@ -111,14 +111,23 @@ class App(tk.Tk):
     def on_play(self):
         if self.loaded_song.is_play():
             return
+
+        s, e = self.loaded_song.crop_range # jump to start if outside selection
+        if not (s <= self._pos < e):
+            self._pos = s
+        
         self._cancel_tick()
         self.loaded_song.ffplay_play(start=self._pos)
         self._play_start = time.perf_counter() - self._pos
+
+        self._pos_start = self._pos
         self._tick()
         
     def on_stop(self):
         self._cancel_tick()
         self.loaded_song.stop()
+        self._pos = self.loaded_song.crop_range[0]
+        self.loaded_song.set_playhead(self._pos)
 
     def on_reset(self):
         self._cancel_tick()
@@ -128,10 +137,11 @@ class App(tk.Tk):
 
     def _tick(self):
         elap = time.perf_counter() - self._play_start - self.AUDIO_LATENCY
+        _, end = self.loaded_song.crop_range
 
-        finished = elap >= self.loaded_song.duration_s
+        finished = elap >= end
 
-        exited = elap > 1.0 and not self.loaded_song.is_play()
+        exited = elap > self._pos_start + 1.0 and not self.loaded_song.is_play()
 
         if finished or exited:
             self.on_reset() # rewind when song finished

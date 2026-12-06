@@ -8,7 +8,7 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Audio-Visualizer Generator")
-        self.configure(background="#696969")
+        self.configure(background="#F4F4F4")
         self.minsize(350, 350)
         self.maxsize(850, 850)
         self.geometry("500x500+100+100")
@@ -16,7 +16,7 @@ class App(tk.Tk):
         self._tick_id = None
         self._play_start = None
         self.AUDIO_LATENCY = 0.0
-
+        self._pos = 0.0
         self.loaded_song = None
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)
@@ -53,13 +53,25 @@ class App(tk.Tk):
             command=self.on_stop
         )
 
-    def on_load(self):
+        self.reset_button = tk.Button(
+            self.button_r2,
+            text="Reset Audio",
+            command=self.on_reset
+        )
 
+    def on_load(self):
+        self._cancel_tick()
         # stop playing audio when new song is loaded
+        self._pos = 0.0
         if self.loaded_song is not None:
             self.loaded_song.stop()
-        
-        self.loaded_song = Song(aud.prompt_user())
+
+        audio = aud.prompt_user()
+
+        if audio is None:
+            return
+
+        self.loaded_song = Song(audio)
         print(self.loaded_song)
 
         self.button_r2.pack(pady=4)
@@ -80,22 +92,27 @@ class App(tk.Tk):
 
     def on_play(self):
         self._cancel_tick()
-        self.loaded_song.ffplay_play()
-        self._play_start = time.perf_counter()  
+        self.loaded_song.ffplay_play(start=self._pos)
+        self._play_start = time.perf_counter() - self._pos
         self._tick()
-        
         
     def on_stop(self):
         self._cancel_tick()
         self.loaded_song.stop()
+
+    def on_reset(self):
+        self._cancel_tick()
+        self.loaded_song.stop()
+        self._pos = 0.0
         self.loaded_song.set_playhead(0)
 
     def _tick(self):
         elap = time.perf_counter() - self._play_start - self.AUDIO_LATENCY
         if elap >= self.loaded_song.duration:
-            self.on_stop()
+            self.on_reset() # rewind when song finished
             return
 
+        self._pos = max(elap, 0.0)
         self.loaded_song.set_playhead(max(elap, 0))
         self._tick_id = self.after(30, self._tick)
 

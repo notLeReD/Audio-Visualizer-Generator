@@ -46,6 +46,7 @@ class Song():
         self.dBFS = audio.dBFS
         self.peak_amp = audio.max
         self.duration = len(audio)
+        self.durationS = self.duration / 1000
         self._proc = None
         self._tmp_path = None
 
@@ -68,7 +69,7 @@ class Song():
     #param song: file to play
     #type Audiosegment
     """
-    def ffplay_play(self):
+    def ffplay_play(self, start = 0.0):
         self.stop()
 
         # Windows: close handle first or ffplay throws PermissionError
@@ -78,7 +79,7 @@ class Song():
         self._tmp_path = path
 
         self.song.export(path, format="wav")
-        self._proc = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "error", path])
+        self._proc = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "error", "-ss", f"{start:.3f}", path])
 
     """
     This function closes the ffplay process when the program is stopped
@@ -194,7 +195,6 @@ class Song():
         sr = self.song.frame_rate
 
         return samples, sr
-
 
 """
     This functon prompts the user for an audio file by opening their file explorer

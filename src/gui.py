@@ -50,7 +50,7 @@ class App(tk.Tk):
                     text="Load Audio", 
                     command=self.on_load,
                     padx=20, pady = 6,
-                )
+        )
 
         # second row of buttons
         self.button_r2 = tk.Frame(self)
@@ -109,6 +109,8 @@ class App(tk.Tk):
         self.waveform_widget.pack(side=tk.TOP, fill=tk.X, expand=False, pady=(0, 4))
 
     def on_play(self):
+        if self.loaded_song.is_play():
+            return
         self._cancel_tick()
         self.loaded_song.ffplay_play(start=self._pos)
         self._play_start = time.perf_counter() - self._pos
@@ -126,7 +128,12 @@ class App(tk.Tk):
 
     def _tick(self):
         elap = time.perf_counter() - self._play_start - self.AUDIO_LATENCY
-        if elap >= self.loaded_song.duration:
+
+        finished = elap >= self.loaded_song.duration_s
+
+        exited = elap > 1.0 and not self.loaded_song.is_play()
+
+        if finished or exited:
             self.on_reset() # rewind when song finished
             return
 
@@ -146,6 +153,7 @@ class App(tk.Tk):
         self.destroy()
 
 def main():
+
     app = App()
     app.mainloop()
 

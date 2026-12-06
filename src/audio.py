@@ -113,10 +113,10 @@ class Song():
         window_s = min(3, dur)
         peak = np.abs(samples).max()
 
-        fig = Figure(figsize=(5, 3.5))
+        fig = Figure(figsize=(5, 2.4))
         wav = FigureCanvasTkAgg(fig, master=master)
         ax = fig.add_subplot(111)
-        fig.subplots_adjust(bottom=.32)
+        fig.subplots_adjust(bottom=.45, top=.95, left=.1, right=.97)
 
         cursor = ax.axvline(x=0, color="red", lw=2, animated=True)
 
@@ -137,8 +137,8 @@ class Song():
         ax.set_xlabel("Time (s)")
 
         if (dur > window_s):
-            slider_ax = fig.add_axes([.15, .14, .7, .04])
-            zoom_ax = fig.add_axes([.15, .06, .7, .04])
+            slider_ax = fig.add_axes([.15, .20, .7, .06])
+            zoom_ax = fig.add_axes([.15, .08, .7, .06])
             
             self._scroll_slider = Slider(
                 slider_ax, "Time (s)", 0, dur - window_s, valinit=0, valfmt="%.1f"

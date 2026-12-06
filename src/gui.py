@@ -9,9 +9,8 @@ class App(tk.Tk):
         super().__init__()
         self.title("Audio-Visualizer Generator")
         self.configure(background="#C7C7C7")
-        self.minsize(350, 350)
-        self.maxsize(850, 850)
-        self.geometry("500x500+100+100")
+        self.minsize(500, 350)
+        self._center()
         
         self._tick_id = None
         self._play_start = None
@@ -23,18 +22,34 @@ class App(tk.Tk):
 
         self.widgets()
 
+    def _center(self, width=None, height=None, scale=0.6):
+        self.update_idletasks()
+        sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
+        width = width or int(sw * scale)
+        height = height or int(sh * scale)
+        
+        x = (self.winfo_screenwidth() - width) // 2
+        y = (self.winfo_screenheight() - height) // 2 - 30
+        
+        self.geometry(f"{width}x{height}+{x}+{y}")
+
     def widgets(self):
         self._button_widgets()
         self.waveform_widget = None
-        self.load_button.pack(pady=8, padx=4)
+        self.load_button.pack(pady=5, padx=5, side=tk.LEFT)
 
     def _button_widgets(self):
 
+        # first row of buttons
+        self.button_r1 = tk.Frame(self, background="#E1A5B7")
+        self.button_r1.pack(side="top", fill="x", pady = 5, padx = 5,) 
+
         # first row
-        self.load_button = tk.Button(
-                    self, 
+        self.load_button = tk.Button( 
+                    self.button_r1,
                     text="Load Audio", 
-                    command=self.on_load
+                    command=self.on_load,
+                    padx=20, pady = 6,
                 )
 
         # second row of buttons
@@ -43,19 +58,22 @@ class App(tk.Tk):
         self.play_button = tk.Button(
             self.button_r2, 
             text="Play Audio", 
-            command=self.on_play
+            command=self.on_play,
+            padx=20, pady = 6,
         )
 
         self.stop_button = tk.Button(
             self.button_r2,
             text="Stop Audio", 
-            command=self.on_stop
+            command=self.on_stop,
+            padx=20, pady = 6,
         )
 
         self.reset_button = tk.Button(
             self.button_r2,
             text="Reset Audio",
-            command=self.on_reset
+            command=self.on_reset,
+            padx=20, pady = 6,
         )
 
     def on_load(self):
@@ -73,11 +91,12 @@ class App(tk.Tk):
         self.loaded_song = Song(audio)
         print(self.loaded_song)
 
+        self._load_waveform()
         self.button_r2.pack(pady=4)
         self.play_button.pack(side ="left", padx=4)
         self.stop_button.pack(side ="left", padx=4)
+        self.reset_button.pack(side="left", padx = 4)
 
-        self._load_waveform()
 
     def _load_waveform(self):
         #check if alr loaded, delete if so
@@ -87,7 +106,7 @@ class App(tk.Tk):
 
         waveform = self.loaded_song.draw_matplot(master=self)
         self.waveform_widget = waveform.get_tk_widget()
-        self.waveform_widget.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+        self.waveform_widget.pack(side=tk.TOP, fill=tk.X, expand=False, pady=(0, 4))
 
     def on_play(self):
         self._cancel_tick()

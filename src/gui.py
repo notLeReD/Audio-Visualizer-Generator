@@ -8,7 +8,7 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Audio-Visualizer Generator")
-        self.configure(background="#F4F4F4")
+        self.configure(background="#C7C7C7")
         self.minsize(350, 350)
         self.maxsize(850, 850)
         self.geometry("500x500+100+100")
@@ -24,7 +24,6 @@ class App(tk.Tk):
         self.widgets()
 
     def widgets(self):
-
         self._button_widgets()
         self.waveform_widget = None
         self.load_button.pack(pady=8, padx=4)

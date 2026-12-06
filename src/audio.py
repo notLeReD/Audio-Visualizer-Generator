@@ -46,7 +46,7 @@ class Song():
         self.dBFS = audio.dBFS
         self.peak_amp = audio.max
         self.duration = len(audio)
-        self.durationS = self.duration / 1000
+        self.duration_s = self.duration / 1000
         self._proc = None
         self._tmp_path = None
 
@@ -110,13 +110,13 @@ class Song():
     def draw_matplot(self, master):
         samples, sr = self._to_librosa()
         dur = len(samples) / sr
-        window_s = min(3, dur)
+        window_s = dur
         peak = np.abs(samples).max()
 
         fig = Figure(figsize=(5, 2.4))
         wav = FigureCanvasTkAgg(fig, master=master)
         ax = fig.add_subplot(111)
-        fig.subplots_adjust(bottom=.45, top=.95, left=.1, right=.97)
+        fig.subplots_adjust(bottom=.18, top=.95, left=.1, right=.97)
 
         cursor = ax.axvline(x=0, color="red", lw=2, animated=True)
 
@@ -141,11 +141,11 @@ class Song():
             zoom_ax = fig.add_axes([.15, .08, .7, .06])
             
             self._scroll_slider = Slider(
-                slider_ax, "Time (s)", 0, dur - window_s, valinit=0, valfmt="%.1f"
+                slider_ax, "Time (s)", 0, max(dur -.05, .05), valinit=0, valfmt="%.1f"
             )
 
             self._zoom_slider = Slider(
-                zoom_ax, "Position", .05, min(dur, 30), valinit=window_s, valfmt="%.2f"
+                zoom_ax, "Position", .05, dur, 30, valinit=dur, valfmt="%.2f"
             )
 
             def update(start):
@@ -170,7 +170,7 @@ class Song():
         lo,hi = self._ax.get_xlim()
         if self._scroll_slider is not None and not (lo <= t <= hi):
             win = hi - lo
-            start = min(max(t, 0), self._dur - win)
+            start = min(max(t, 0), self.dur - win)
             self._scroll_slider.set_val(start)
             self._wav.draw()
 
@@ -195,6 +195,9 @@ class Song():
         sr = self.song.frame_rate
 
         return samples, sr
+
+    def is_play(self):
+        return self._proc is not None and self._proc.poll() is None
 
 """
     This functon prompts the user for an audio file by opening their file explorer

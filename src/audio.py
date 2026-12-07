@@ -52,6 +52,7 @@ class Song():
         self.duration_s = self.duration / 1000
         self._proc = None
         self._tmp_path = None
+        self.on_playhead = None
 
     def __str__(self):
         return f"Channels:\t{self.channels}\nFrame Rate:\t{self.frame_rate}\nSample Width:\t{self.sample_width}\ndNFS:\t\t{self.dBFS}\nPeak Amp:\t{self.peak_amp}\nLength (ms):\t{self.duration}"
@@ -121,7 +122,10 @@ class Song():
         ax = fig.add_subplot(111)
         fig.subplots_adjust(bottom=.42, top=.95, left=.12, right=.97)
 
-        cursor = ax.axvline(x=0, color="red", lw=2, animated=True)
+        fig.set_facecolor("#414141")
+        ax.set_facecolor("#414141")
+
+        cursor = ax.axvline(x=0, color="#EC4949", lw=2, animated=True)
 
         self._wav, self._fig, self._ax = wav, fig, ax
         self._cursor = cursor
@@ -130,7 +134,7 @@ class Song():
         self._scroll_slider = None
         self._zoom_slider = None
 
-        librosa.display.waveshow(samples, sr=sr, ax=ax, linewidth=0.5)
+        librosa.display.waveshow(samples, sr=sr, ax=ax, linewidth=0.5, color="#257F40")
         ax.set_xlim(0, window_s)
         ax.set_ylim(-peak * 1.1, peak * 1.1)
 
@@ -232,6 +236,9 @@ class Song():
         return self.song[int(s * 1000):int(e * 1000)]
 
     def set_playhead(self, t):
+        if self.on_playhead:
+            self.on_playhead(t)
+            
         lo,hi = self._ax.get_xlim()
         if self._scroll_slider is not None and not (lo <= t <= hi):
             win = hi - lo

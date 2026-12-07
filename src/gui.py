@@ -36,7 +36,20 @@ class App(tk.Tk):
     def widgets(self):
         self._button_widgets()
         self.waveform_widget = None
+
+        self.graph_row = tk.Frame(self, background="#414141")
+
         self.load_button.pack(pady=5, padx=5, side=tk.LEFT)
+
+        self.time_label = tk.Label(
+            self.graph_row,
+            text="0:00:0\n/ 0.00:0",
+            font=("Consolas", 12),
+            width = 8,
+            justify = "center",
+            bg = "#414141"
+        )
+        self.time_label.pack(side=tk.LEFT, padx=(8, 4))
 
     def _button_widgets(self):
 
@@ -104,9 +117,23 @@ class App(tk.Tk):
             self.waveform_widget.destroy()
             self.waveform_widget = None
 
-        waveform = self.loaded_song.draw_matplot(master=self)
+        self.graph_row.pack(side=tk.TOP, fill = tk.X, pady=(0,4))
+
+        waveform = self.loaded_song.draw_matplot(master=self.graph_row)
         self.waveform_widget = waveform.get_tk_widget()
-        self.waveform_widget.pack(side=tk.TOP, fill=tk.X, expand=False, pady=(0, 4))
+
+        self.waveform_widget.pack(side=tk.LEFT, fill=tk.X, expand=True, pady=(0, 4))
+
+        self.loaded_song.on_playhead = self._update_time
+        self._update_time(0)
+
+    def _update_time(self, t):
+        def fmt(x):
+            tenths = int(x * 10)
+            return f"{tenths // 600}:{(tenths % 600)/ 10:04.1f}"
+
+        total = self.loaded_song.duration_s
+        self.time_label.config(text=f"{fmt(t)}\n{fmt(total)}")
 
     def on_play(self):
         if self.loaded_song.is_play():

@@ -270,8 +270,6 @@ class App(tk.Tk):
     def on_stop(self):
         self._cancel_tick()
         self.loaded_song.stop()
-        self._pos = self.loaded_song.crop_range[0]
-        self.loaded_song.set_playhead(self._pos)
         self._fall()
 
     def on_reset(self):

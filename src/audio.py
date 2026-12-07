@@ -125,7 +125,7 @@ class Song():
         fig.subplots_adjust(left=.01, right=.995, top=.97, bottom=.42)
 
         fig.set_facecolor("#6B6B6B")
-        ax.set_facecolor("#257F40")
+        ax.set_facecolor("#2E9C4F")
 
         cursor = ax.axvline(x=0, color="#EC4949", lw=2, animated=True)
 

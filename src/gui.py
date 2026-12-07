@@ -1,14 +1,19 @@
 import tkinter as tk
+import tkinter.font as tkFont
 import audio as aud
 import time
 from audio import Song
-
 class App(tk.Tk):
     
     def __init__(self):
         super().__init__()
+
+        
+        for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont"):
+            tkfont.nametofont(name).figure(family="Comfortaa", size=12)
+
         self.title("Audio-Visualizer Generator")
-        self.configure(background="#C7C7C7")
+        self.configure(background="#4C4C4C")
         self.minsize(500, 350)
         self._center()
         
@@ -19,6 +24,8 @@ class App(tk.Tk):
         self.loaded_song = None
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)
+
+        
 
         self.widgets()
 

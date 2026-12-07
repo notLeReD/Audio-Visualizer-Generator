@@ -3,7 +3,9 @@ import tkinter.font as tkfont
 import audio as aud
 import time
 import numpy as np
+import math
 from audio import Song
+from tkinter import colorchooser
 
 FONT_FAMILY = "Yu Gothic UI"
 
@@ -12,22 +14,37 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
 
-        
+        # changing the default font for every tkinter widget
         for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont"):
             tkfont.nametofont(name).configure(family=FONT_FAMILY, size=10)
 
+        # intilization of the window
         self.title("Audio-Visualizer Generator")
         self.configure(background="#232327")
         self.minsize(500, 350)
         self._center()
-        
+
+        # variables for playback
         self._tick_id = None
         self._play_start = None
         self.AUDIO_LATENCY = 0.0
         self._pos = 0.0
         self.loaded_song = None
 
+        # variables for visualizer
+        self.N_BARS = 48
+        self.attack = .6    # how fast bars rise (0-1)
+        self.decay = .88    # how fast they drop (0-1)
+        self.gain = 1       # sens
+        self.color = "#0ca6a3"
+        self.style = "Bars"
+        self.levels = np.zeros(self.N_BARS)
+        self.bars = []
+
+
+        # setting protocol for closing the window
         self.protocol("WM_DELETE_WINDOW", self.on_close)
+
 
         self.widgets()
 
@@ -62,11 +79,17 @@ class App(tk.Tk):
         )
         self.time_label.pack(side=tk.LEFT, padx=(8, 4))
 
+        self.status_label = tk.Label(
+            self,
+            text = "Loading...",
+            font=(FONT_FAMILY, 24),
+            bg = "#2F2F34",
+            fg = "#e8e8e8"
+        )
+
         self.viz = tk.Canvas(self, height=160, bg="#2f2f34", highlightthickness=0)
         self.viz.bind("<Configure>", self._make_bars)
-        self.N_BARS = 48
-        self.levels = np.zeros(self.N_BARS)
-        self.bars = []
+        self._setting_widgets()
 
     def _button_widgets(self):
 
@@ -114,34 +137,58 @@ class App(tk.Tk):
             padx=18, pady = 6,
         )
 
+    def _setting_widgets(self):
+        self.settings = tk.Frame(self, bg="#2f2f34")
+        
+        def slider(label, lo, hi, init, res, cmd):
+            s = tk.Scale(self.settings, from_=lo, to=hi, resolution=res, label=label,
+                            orient=tk.HORIZONTAL, length=110, command=cmd,
+                            bg="#2f2f34", fg="#2E9C4F", troughcolor="#ffffff",
+                            highlightthickness=0)
+
+            s.set(init)
+            s.pack(side="left", padx=4)
+            return s
+
+        slider("Attack", 0.1, 1.0, self.attack, 0.05, lambda v: setattr(self, "attack", float(v)))
+        slider("Decay", 0.5, 0.98, self.decay, 0.01, lambda v: setattr(self, "decay", float(v)))
+        slider("Gain", 0.5, 2.0, self.gain, 0.1, lambda v: setattr(self, "gain", float(v)))
+        slider("Bars", 8, 96, self.N_BARS, 1, self.on_bar_count)
+
+        tk.Button(self.settings, text="Color", command=self.on_color).pack(side="left")
+
     def _make_bars(self, event=None):
         c = self.viz
         c.delete("all")
-        w, h = c.winfo_width(), c.winfo_height()
-        bw = w / self.N_BARS
+        n = self.N_BARS
         
-        self.bars = [c.create_rectangle(k * bw + 1, h, (k + 1) * bw - 1, h,
-                           fill="#0ca6a3", width=0)
-                    for k in range(self.N_BARS)
-        ]
+        self.bars = [c.create_rectangle(0, 0, 0 , 0, fill=self.color, width=0)
+                    for _ in range(n)]
 
     def _update_bars(self, t):
         target = self.loaded_song.bands_at(t) if t is not None else None
         if target is None:
-            target = np.zeros(self.N_BARS)
+            target = np.zeros(len(self.loaded_song._spec) if self.loaded_song._spec is not None else self.N_BARS)
 
-        rising = target > self.levels
-        self.levels = np.where(rising,
-                               self.levels + (target - self.levels) * .6,
-                               self.levels * 0.88)
+        target = np.interp(np.linspace(0, len(target) - 1, self.N_BARS), np.arange(len(target)), target)
 
+        target = np.clip(target * self.gain, 0, 1)
+        
+        self.levels = np.where(target,
+                               self.levels + (target - self.levels) * self.attack,
+                               self.levels * self.decay)
+
+        self._draw_levels()
+
+    def _draw_levels(self):
         c = self.viz
         w, h = c.winfo_width(), c.winfo_height()
-        bw = w / self.N_BARS
+        n = self.N_BARS
+        bw = w / n
 
         for k, bar in enumerate(self.bars):
-            top = h - float(self.levels[k]) * h * .95
-            c.coords(bar, k * bw + 1, top, (k + 1) * bw - 1, h)
+            v = float(self.levels[k])
+            c.coords(bar, k * bw + 1, h - v * h * .95, (k + 1) * bw - 1, h)
 
     def _fall(self):
         self._update_bars(None)
@@ -163,7 +210,12 @@ class App(tk.Tk):
         self.loaded_song = Song(audio)
         #print(self.loaded_song)
 
+        self.status_label.pack(pady=4)
+        self.update_idletasks
+
         self.loaded_song.build_specto()
+
+        self.status_label.forget()
 
         self._load_waveform()
         self.button_r2.pack(pady=4, padx=4)
@@ -188,6 +240,7 @@ class App(tk.Tk):
         self.loaded_song.on_playhead = self._update_time
         self._update_time(0)
 
+        self.settings.pack(side=tk.BOTTOM)
         self.viz.pack(side=tk.BOTTOM, fill=tk.BOTH, expand=True, padx=10, pady=(0, 10))
 
     def _update_time(self, t):
@@ -220,12 +273,26 @@ class App(tk.Tk):
         self.loaded_song.stop()
         self._pos = self.loaded_song.crop_range[0]
         self.loaded_song.set_playhead(self._pos)
+        self._fall()
 
     def on_reset(self):
         self._cancel_tick()
         self.loaded_song.stop()
         self._pos = 0.0
         self.loaded_song.set_playhead(0)
+        self._fall()
+
+    def on_bar_count(self, v):
+        self.N_BARS = int(float(v))
+        self.levels = np.zeros(self.N_BARS)
+        self._make_bars()
+
+    def on_color(self):
+        rgb, hex_ = colorchooser.askcolor(color=self.color)
+        if hex_:
+            self.color = hex_
+            for item in self.bars:
+                self.viz.itemconfig(item, fill=hex_)
 
     def _tick(self):
         elap = time.perf_counter() - self._play_start - self.AUDIO_LATENCY

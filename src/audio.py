@@ -122,7 +122,7 @@ class Song():
         ax = fig.add_subplot(111)
 
         ax.set_yticks([])
-        fig.subplots_adjust(bottom=.01, top=.995, left=.97, right=.42)
+        fig.subplots_adjust(left=.01, right=.995, top=.97, bottom=.42)
 
         fig.set_facecolor("#6B6B6B")
         ax.set_facecolor("#6B6B6B")

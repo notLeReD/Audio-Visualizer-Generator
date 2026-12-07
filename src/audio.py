@@ -83,7 +83,7 @@ class Song():
 
         _, end = self.crop_range
         self.song[int(start * 1000):int(end * 1000)].export(path, format="wav")
-        self._proc = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "error", "-ss", f"{start:.3f}", path])
+        self._proc = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "error", path])
 
     """
     This function closes the ffplay process when the program is stopped

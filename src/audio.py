@@ -135,8 +135,6 @@ class Song():
         self._cursor = cursor
         self._bg = None
         self._dur = dur
-        self._scroll_slider = None
-        self._zoom_slider = None
 
         librosa.display.waveshow(samples, sr=sr, ax=ax, linewidth=0.5, color="#e8e8e8")
         ax.set_xlim(0, window_s)
@@ -165,27 +163,6 @@ class Song():
         ax.xaxis.set_major_formatter(fmt)
         ax.set_xlabel("Time (s)", color="#e8e8e8")
         ax.tick_params(axis="both", color="#e8e8e8", labelcolor="#e8e8e8")
-
-        if (dur > window_s):
-            slider_ax = fig.add_axes([.15, .14, .7, .05])
-            zoom_ax = fig.add_axes([.15, .05, .7, .05])
-            
-            self._scroll_slider = Slider(
-                slider_ax, "Time (s)", 0, max(dur -.05, .05), valinit=0, valfmt="%.1f"
-            )
-
-            self._zoom_slider = Slider(
-                zoom_ax, "Position", .05, dur, 30, valinit=dur, valfmt="%.2f"
-            )
-
-            def update(start):
-                win = self._zoom_slider.val
-                start = min(self._scroll_slider.val, dur - win)
-                ax.set_xlim(start, start + win)
-                fig.canvas.draw_idle()
-
-            self._scroll_slider.on_changed(update)
-            self._zoom_slider.on_changed(update)
 
         wav.mpl_connect("draw_event", self._on_draw)
         
@@ -243,13 +220,6 @@ class Song():
     def set_playhead(self, t):
         if self.on_playhead:
             self.on_playhead(t)
-
-        lo,hi = self._ax.get_xlim()
-        if self._scroll_slider is not None and not (lo <= t <= hi):
-            win = hi - lo
-            start = min(max(t, 0), self.dur - win)
-            self._scroll_slider.set_val(start)
-            self._wav.draw()
 
         if self._bg is None:
             return

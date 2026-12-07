@@ -53,6 +53,8 @@ class Song():
         self._proc = None
         self._tmp_path = None
         self.on_playhead = None
+        self._spec = None
+        self._hop = 512
 
     def __str__(self):
         return f"Channels:\t{self.channels}\nFrame Rate:\t{self.frame_rate}\nSample Width:\t{self.sample_width}\ndNFS:\t\t{self.dBFS}\nPeak Amp:\t{self.peak_amp}\nLength (ms):\t{self.duration}"
@@ -273,6 +275,25 @@ class Song():
 
     def is_play(self):
         return self._proc is not None and self._proc.poll() is None
+
+    def build_specto(self, n_bands = 48):
+        samples, _ = self._to_librosa
+
+        mel = librosa.feature.melspectrogram(
+            y = samples, s = self.frame_rate, n_fft = 2048, hop_length= self._hop,
+            n_mels = n_bands, fmax=(min(16000, self.frame_rate / 2))
+        )
+
+        db = librosa.power_to_db(mel, ref = np.max, top_db = 60)
+        self._spec = (db + 60) / 60
+
+    def bands_at(self, t):
+        if self._spec is None:
+            return None
+
+        i = int(t * self.frame_rate / self._hop)
+        i = min(max(i, 0), self._spec.shape[1] - 1)
+        return self._spec[:, i]
 
 """
     This functon prompts the user for an audio file by opening their file explorer

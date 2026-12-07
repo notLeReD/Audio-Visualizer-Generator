@@ -2,6 +2,7 @@ import tkinter as tk
 import tkinter.font as tkfont
 import audio as aud
 import time
+import numpy as np
 from audio import Song
 
 FONT_FAMILY = "Yu Gothic UI"
@@ -16,7 +17,7 @@ class App(tk.Tk):
             tkfont.nametofont(name).configure(family=FONT_FAMILY, size=10)
 
         self.title("Audio-Visualizer Generator")
-        self.configure(background="#4C4C4C")
+        self.configure(background="#0b0b0c")
         self.minsize(500, 350)
         self._center()
         
@@ -60,6 +61,12 @@ class App(tk.Tk):
             fg = "#e8e8e8"
         )
         self.time_label.pack(side=tk.LEFT, padx=(8, 4))
+
+        self.viz = tk.Canvas(self, height=160, bg="#2f2f34", highlightthickness=0)
+        self.viz.bind("<Configure>", self._make_bars)
+        self.N_BARS = 48
+        self.levels = np.zeros(self.N_BARS)
+        self.bars = []
 
     def _button_widgets(self):
 
@@ -107,6 +114,40 @@ class App(tk.Tk):
             padx=18, pady = 6,
         )
 
+    def _make_bars(self, event=None):
+        c = self.viz
+        c.delete("all")
+        w, h = c.winfo_width(), c.winfo_height()
+        bw = w / self.N_BARS
+        
+        self.bars = [c.create_rectangle(k * bw + 1, h, (k + 1) * bw - 1, h,
+                           fill="#0ca6a3", width=0)
+                    for k in range(self.N_BARS)
+        ]
+
+    def _update_bars(self, t):
+        target = self.loaded_song.bands_at(t) if t is not None else None
+        if target is None:
+            target = np.zeros(self.N_BARS)
+
+        rising = target > self.levels
+        self.levels = np.where(rising,
+                               self.levels + (target - self.levels) * .6,
+                               self.levels * 0.88)
+
+        c = self.viz
+        w, h = c.winfo_width(), c.winfo_height()
+        bw = w / self.N_BARS
+
+        for k, bar in enumerate(self.bars):
+            top = h - float(self.levels[k]) * h * .95
+            c.coords(bar, k * bw + 1, top, (k + 1) * bw - 1, h)
+
+    def _fall(self):
+        self._update_bars(None)
+        if self.levels.max() > .01:
+            self.after(30, self._fall)
+
     def on_load(self):
         self._cancel_tick()
         # stop playing audio when new song is loaded
@@ -145,6 +186,8 @@ class App(tk.Tk):
         self.loaded_song.on_playhead = self._update_time
         self._update_time(0)
 
+        self.viz.pack(side=tk.BOTTOM, fill=tk.BOTH, expand=True, padx=10, pady=(0, 10))
+
     def _update_time(self, t):
         def fmt(x):
             tenths = int(x * 10)
@@ -152,6 +195,8 @@ class App(tk.Tk):
 
         total = self.loaded_song.duration_s
         self.time_label.config(text=f"{fmt(t)}\n{fmt(total)}")
+
+        self._update_bars(t)
 
     def on_play(self):
         if self.loaded_song.is_play():

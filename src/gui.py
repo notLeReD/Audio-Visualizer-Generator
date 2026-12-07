@@ -17,7 +17,7 @@ class App(tk.Tk):
             tkfont.nametofont(name).configure(family=FONT_FAMILY, size=10)
 
         self.title("Audio-Visualizer Generator")
-        self.configure(background="#0b0b0c")
+        self.configure(background="#232327")
         self.minsize(500, 350)
         self._center()
         
@@ -161,7 +161,9 @@ class App(tk.Tk):
             return
 
         self.loaded_song = Song(audio)
-        print(self.loaded_song)
+        #print(self.loaded_song)
+
+        self.loaded_song.build_specto()
 
         self._load_waveform()
         self.button_r2.pack(pady=4, padx=4)

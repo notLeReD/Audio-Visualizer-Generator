@@ -1,0 +1,5 @@
+librosa==1.0.1
+matplotlib==3.11.2
+numpy==2.5.4
+pydub==0.25.1
+audioop-lts; python_version >= "3.13

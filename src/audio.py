@@ -277,7 +277,7 @@ class Song():
         return self._proc is not None and self._proc.poll() is None
 
     def build_specto(self, n_bands = 48):
-        samples, _ = self._to_librosa
+        samples, _ = self._to_librosa()
 
         mel = librosa.feature.melspectrogram(
             y = samples, s = self.frame_rate, n_fft = 2048, hop_length= self._hop,

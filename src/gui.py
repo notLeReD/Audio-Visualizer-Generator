@@ -56,7 +56,7 @@ class App(tk.Tk):
             font=(FONT_FAMILY, 12),
             width = 8,
             justify = "center",
-            bg = "#6B6B6B"
+            bg = "#2F2F34"
         )
         self.time_label.pack(side=tk.LEFT, padx=(8, 4))
 

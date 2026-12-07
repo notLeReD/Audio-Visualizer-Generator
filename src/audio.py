@@ -124,7 +124,7 @@ class Song():
         ax.set_yticks([])
         fig.subplots_adjust(left=.05, right=.995, top=.97, bottom=.34)
 
-        fig.set_facecolor("#6B6B6B")
+        fig.set_facecolor("#2F2F34")
         ax.set_facecolor("#2E9C4F")
 
         cursor = ax.axvline(x=0, color="#EC4949", lw=2, animated=True)
@@ -144,8 +144,8 @@ class Song():
         self._crop_end = dur
         self._drag = None
 
-        self._start_line = ax.axvline(0, color="#f54f4f")
-        self._end_line = ax.axvline(0, color="#f54f4f")
+        self._start_line = ax.axvline(0, color="#3300ff")
+        self._end_line = ax.axvline(0, color="#3300ff")
 
         tf = ax.get_xaxis_transform()
         self._shade_l = Rectangle((0, 0), 0, 1, transform=tf, color="#000000", alpha=.35, zorder=5)

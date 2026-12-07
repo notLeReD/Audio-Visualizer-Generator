@@ -3,6 +3,9 @@ import tkinter.font as tkfont
 import audio as aud
 import time
 from audio import Song
+
+FONT_FAMILY = "Yu Gothic UI"
+
 class App(tk.Tk):
     
     def __init__(self):
@@ -10,7 +13,7 @@ class App(tk.Tk):
 
         
         for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont"):
-            tkfont.nametofont(name).configure(family="Comfortaa", size=8)
+            tkfont.nametofont(name).configure(family=FONT_FAMILY, size=10)
 
         self.title("Audio-Visualizer Generator")
         self.configure(background="#4C4C4C")
@@ -24,8 +27,6 @@ class App(tk.Tk):
         self.loaded_song = None
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)
-
-        
 
         self.widgets()
 
@@ -47,6 +48,7 @@ class App(tk.Tk):
         self.graph_row = tk.Frame(self, background="#6B6B6B")
 
         self.load_button.pack(pady=5, padx=5, side=tk.LEFT)
+        self.title.pack(expand=True)
 
         self.time_label = tk.Label(
             self.graph_row,
@@ -61,7 +63,7 @@ class App(tk.Tk):
     def _button_widgets(self):
 
         # first row of buttons
-        self.button_r1 = tk.Frame(self, background="#181619")
+        self.button_r1 = tk.Frame(self, background="#2F2F34")
         self.button_r1.pack(side="top", fill="x", pady = 3, padx = 3) 
 
         # first row
@@ -72,8 +74,16 @@ class App(tk.Tk):
                     padx=18, pady = 6,
         )
 
+        self.title = tk.Label(
+            self.button_r1,
+            text="Audio Visualizer Generator",
+            font=(FONT_FAMILY, 18),
+            fg = "#EDEDED",
+            background="#2F2F34"
+        )
+
         # second row of buttons
-        self.button_r2 = tk.Frame(self, background ="#181619")
+        self.button_r2 = tk.Frame(self, background ="#2F2F34")
         
         self.play_button = tk.Button(
             self.button_r2, 

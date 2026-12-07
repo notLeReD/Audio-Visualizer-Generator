@@ -280,7 +280,7 @@ class Song():
         samples, _ = self._to_librosa()
 
         mel = librosa.feature.melspectrogram(
-            y = samples, s = self.frame_rate, n_fft = 2048, hop_length= self._hop,
+            y = samples, sr = self.frame_rate, n_fft = 2048, hop_length= self._hop,
             n_mels = n_bands, fmax=(min(16000, self.frame_rate / 2))
         )
 

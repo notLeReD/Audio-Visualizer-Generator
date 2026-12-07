@@ -142,7 +142,7 @@ class App(tk.Tk):
         def slider(label, lo, hi, init, res, cmd):
             s = tk.Scale(self.settings, from_=lo, to=hi, resolution=res, label=label,
                             orient=tk.HORIZONTAL, length=110, command=cmd,
-                            bg="#2f2f34", fg="#2E9C4F", troughcolor="#ffffff",
+                            bg="#2f2f34", fg="#e8e8e8", troughcolor="#ffffff",
                             highlightthickness=0)
 
             s.set(init)

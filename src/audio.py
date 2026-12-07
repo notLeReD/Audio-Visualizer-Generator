@@ -136,7 +136,7 @@ class Song():
         self._scroll_slider = None
         self._zoom_slider = None
 
-        librosa.display.waveshow(samples, sr=sr, ax=ax, linewidth=0.5, color="#F8F8F8")
+        librosa.display.waveshow(samples, sr=sr, ax=ax, linewidth=0.5, color="#e8e8e8")
         ax.set_xlim(0, window_s)
         ax.set_ylim(-peak * 1.1, peak * 1.1)
 
@@ -161,7 +161,8 @@ class Song():
         fmt = ScalarFormatter(useOffset=False)
         fmt.set_scientific(False)
         ax.xaxis.set_major_formatter(fmt)
-        ax.set_xlabel("Time (s)")
+        ax.set_xlabel("Time (s)", color="#e8e8e8")
+        ax.tick_params(axis="both", color="#e8e8e8", labelcolor="#e8e8e8")
 
         if (dur > window_s):
             slider_ax = fig.add_axes([.15, .14, .7, .05])

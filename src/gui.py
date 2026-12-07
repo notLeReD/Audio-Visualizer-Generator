@@ -56,7 +56,8 @@ class App(tk.Tk):
             font=(FONT_FAMILY, 12),
             width = 8,
             justify = "center",
-            bg = "#2F2F34"
+            bg = "#2F2F34",
+            fg = "#e8e8e8"
         )
         self.time_label.pack(side=tk.LEFT, padx=(8, 4))
 
@@ -78,7 +79,7 @@ class App(tk.Tk):
             self.button_r1,
             text="Audio Visualizer Generator",
             font=(FONT_FAMILY, 18),
-            fg = "#EDEDED",
+            fg = "#e8e8e8",
             background="#2F2F34"
         )
 

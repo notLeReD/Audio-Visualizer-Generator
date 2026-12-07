@@ -120,10 +120,12 @@ class Song():
         fig = Figure(figsize=(4, 2), dpi=100)
         wav = FigureCanvasTkAgg(fig, master=master)
         ax = fig.add_subplot(111)
-        fig.subplots_adjust(bottom=.42, top=.95, left=.12, right=.97)
 
-        fig.set_facecolor("#414141")
-        ax.set_facecolor("#414141")
+        ax.set_yticks([])
+        fig.subplots_adjust(bottom=.01, top=.995, left=.97, right=.42)
+
+        fig.set_facecolor("#6B6B6B")
+        ax.set_facecolor("#6B6B6B")
 
         cursor = ax.axvline(x=0, color="#EC4949", lw=2, animated=True)
 
@@ -162,8 +164,8 @@ class Song():
         ax.set_xlabel("Time (s)")
 
         if (dur > window_s):
-            slider_ax = fig.add_axes([.17, .18, .66, .07])
-            zoom_ax = fig.add_axes([.17, .06, .66, .07])
+            slider_ax = fig.add_axes([.15, .14, .7, .05])
+            zoom_ax = fig.add_axes([.15, .05, .7, .05])
             
             self._scroll_slider = Slider(
                 slider_ax, "Time (s)", 0, max(dur -.05, .05), valinit=0, valfmt="%.1f"
@@ -238,7 +240,7 @@ class Song():
     def set_playhead(self, t):
         if self.on_playhead:
             self.on_playhead(t)
-            
+
         lo,hi = self._ax.get_xlim()
         if self._scroll_slider is not None and not (lo <= t <= hi):
             win = hi - lo

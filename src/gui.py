@@ -10,7 +10,7 @@ class App(tk.Tk):
 
         
         for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont"):
-            tkfont.nametofont(name).figure(family="Comfortaa", size=12)
+            tkfont.nametofont(name).configure(family="Comfortaa", size=8)
 
         self.title("Audio-Visualizer Generator")
         self.configure(background="#4C4C4C")
@@ -29,7 +29,7 @@ class App(tk.Tk):
 
         self.widgets()
 
-    def _center(self, width=None, height=None, scale=0.6):
+    def _center(self, width=None, height=None, scale=0.7):
         self.update_idletasks()
         sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
         width = width or int(sw * scale)
@@ -61,39 +61,39 @@ class App(tk.Tk):
     def _button_widgets(self):
 
         # first row of buttons
-        self.button_r1 = tk.Frame(self, background="#E1A5B7")
-        self.button_r1.pack(side="top", fill="x", pady = 5, padx = 5,) 
+        self.button_r1 = tk.Frame(self, background="#181619")
+        self.button_r1.pack(side="top", fill="x", pady = 3, padx = 3) 
 
         # first row
         self.load_button = tk.Button( 
                     self.button_r1,
                     text="Load Audio", 
                     command=self.on_load,
-                    padx=20, pady = 6,
+                    padx=18, pady = 6,
         )
 
         # second row of buttons
-        self.button_r2 = tk.Frame(self)
+        self.button_r2 = tk.Frame(self, background ="#181619")
         
         self.play_button = tk.Button(
             self.button_r2, 
             text="Play Audio", 
             command=self.on_play,
-            padx=20, pady = 6,
+            padx=18, pady = 6,
         )
 
         self.stop_button = tk.Button(
             self.button_r2,
             text="Stop Audio", 
             command=self.on_stop,
-            padx=20, pady = 6,
+            padx=18, pady = 6,
         )
 
         self.reset_button = tk.Button(
             self.button_r2,
             text="Reset Audio",
             command=self.on_reset,
-            padx=20, pady = 6,
+            padx=18, pady = 6,
         )
 
     def on_load(self):
@@ -112,10 +112,10 @@ class App(tk.Tk):
         print(self.loaded_song)
 
         self._load_waveform()
-        self.button_r2.pack(pady=4)
-        self.play_button.pack(side ="left", padx=4)
-        self.stop_button.pack(side ="left", padx=4)
-        self.reset_button.pack(side="left", padx = 4)
+        self.button_r2.pack(pady=4, padx=4)
+        self.play_button.pack(side ="left", padx=2, pady=2)
+        self.stop_button.pack(side ="left", padx=2, pady=2)
+        self.reset_button.pack(side="left", padx=2, pady=2)
 
 
     def _load_waveform(self):

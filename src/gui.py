@@ -3,7 +3,6 @@ import tkinter.font as tkfont
 import audio as aud
 import time
 import numpy as np
-import math
 from audio import Song
 from tkinter import colorchooser
 

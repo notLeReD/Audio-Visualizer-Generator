@@ -38,12 +38,14 @@ This program loads an audio file, shows its waveform, allows you to rop a sectio
 
 Note: running audio.py and loading the audio will print attributes of the picked audio
 
-## Future Goals
+## Features to add:
 - Adding different visualizers
 - Exporting visualizers to various applications
     - After Effects
     - DaVinci Resolve Fusion
     - etc.
+- Adding song name/artist somewhere
+- Ability to change bg of visualizer
 
 #### Notes:
 - This project was initally ran on Python 3.14.

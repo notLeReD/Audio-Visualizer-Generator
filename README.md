@@ -33,7 +33,7 @@ This program loads an audio file, shows its waveform, allows you to rop a sectio
 2. Ensure the dependencies are installed in your program.
     - Run `pip install -r requirements.txt`, or install dependencies seperately.
 3. Start the app:<br>
-``python src/gui.py``
+``python src/project.py``
 4. Click **Load Audio**, pick a file, then press **Play**.
 
 Note: running audio.py and loading the audio will print attributes of the picked audio

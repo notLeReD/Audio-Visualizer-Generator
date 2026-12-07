@@ -73,7 +73,7 @@ class Song():
     #param song: file to play
     #type Audiosegment
     """
-    def ffplay_play(self, start = 0.0):
+    def ffplay_play(self, start = 0.0, volume = .35):
         self.stop()
 
         # Windows: close handle first or ffplay throws PermissionError
@@ -83,7 +83,7 @@ class Song():
 
         _, end = self.crop_range
         self.song[int(start * 1000):int(end * 1000)].export(path, format="wav")
-        self._proc = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "error", path])
+        self._proc = subprocess.Popen(["ffplay", "-nodisp", "-autoexit", "-loglevel", "error", "-af", f"volume={volume:.3f}", path])
 
     """
     This function closes the ffplay process when the program is stopped

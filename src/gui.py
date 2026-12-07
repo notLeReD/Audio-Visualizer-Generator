@@ -37,7 +37,7 @@ class App(tk.Tk):
         self._button_widgets()
         self.waveform_widget = None
 
-        self.graph_row = tk.Frame(self, background="#414141")
+        self.graph_row = tk.Frame(self, background="#6B6B6B")
 
         self.load_button.pack(pady=5, padx=5, side=tk.LEFT)
 
@@ -47,7 +47,7 @@ class App(tk.Tk):
             font=("Consolas", 12),
             width = 8,
             justify = "center",
-            bg = "#414141"
+            bg = "#6B6B6B"
         )
         self.time_label.pack(side=tk.LEFT, padx=(8, 4))
 

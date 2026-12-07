@@ -1,5 +1,5 @@
 import tkinter as tk
-import tkinter.font as tkFont
+import tkinter.font as tkfont
 import audio as aud
 import time
 from audio import Song

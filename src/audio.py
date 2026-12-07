@@ -125,7 +125,7 @@ class Song():
         fig.subplots_adjust(left=.01, right=.995, top=.97, bottom=.42)
 
         fig.set_facecolor("#6B6B6B")
-        ax.set_facecolor("#6B6B6B")
+        ax.set_facecolor("#257F40")
 
         cursor = ax.axvline(x=0, color="#EC4949", lw=2, animated=True)
 
@@ -136,7 +136,7 @@ class Song():
         self._scroll_slider = None
         self._zoom_slider = None
 
-        librosa.display.waveshow(samples, sr=sr, ax=ax, linewidth=0.5, color="#257F40")
+        librosa.display.waveshow(samples, sr=sr, ax=ax, linewidth=0.5, color="#F8F8F8")
         ax.set_xlim(0, window_s)
         ax.set_ylim(-peak * 1.1, peak * 1.1)
 

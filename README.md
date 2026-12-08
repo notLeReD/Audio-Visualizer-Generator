@@ -50,3 +50,4 @@ Note: running audio.py and loading the audio will print attributes of the picked
 
 #### Notes:
 - This project was initally ran on Python 3.14.
+- This project is a final project for ANGM 2305 - Programming in Digital Arts at UTD

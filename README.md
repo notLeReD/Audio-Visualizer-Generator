@@ -1,8 +1,9 @@
 # Audio Visualizer Generator
 
 ## Demo Link:
-
+[Demo Link](https://youtu.be/VDc-3Pej8-g)
 ## Github Repo:
+[Repo Link](https://github.com/notLeReD/Audio-Visualizer-Generator)
 
 ## Description
 This program loads an audio file, shows its waveform, allows you to rop a section, and plays it with a live visualizer.
